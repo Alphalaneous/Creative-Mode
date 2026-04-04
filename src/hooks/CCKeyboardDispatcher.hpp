@@ -10,9 +10,8 @@ using namespace geode::prelude;
 #ifdef GEODE_IS_DESKTOP
 
 class $modify(MyCCKeyboardDispatcher, CCKeyboardDispatcher) {
-    /*
-    bool dispatchKeyboardMSG(cocos2d::enumKeyCodes key, bool down, bool repeated) {
-        auto ret = CCKeyboardDispatcher::dispatchKeyboardMSG(key, down, repeated);
+    bool dispatchKeyboardMSG(cocos2d::enumKeyCodes key, bool down, bool repeated, double x) {
+        auto ret = CCKeyboardDispatcher::dispatchKeyboardMSG(key, down, repeated, x);
         if (EditorUI* editorUI = EditorUI::get()) {
             MyEditorUI* myEditorUI = static_cast<MyEditorUI*>(editorUI);
             if (!ObjectSelectPopup::get()) {
@@ -25,7 +24,6 @@ class $modify(MyCCKeyboardDispatcher, CCKeyboardDispatcher) {
         }
         return ret;
     }
-    */
 };
 
 #endif
