@@ -25,44 +25,19 @@
 #include <memory>
 
 class RenderTexture {
-	unsigned int m_width = 0;
-	unsigned int m_height = 0;
-	GLint m_oldFBO = 0;
-	GLint m_oldRBO = 0;
-	GLuint m_fbo = 0;
-	GLuint m_depthStencil = 0;
-	GLuint m_texture = 0;
-	float m_oldScaleX = 0;
-	float m_oldScaleY = 0;
-	bool m_fbActive = false;
-
-	cocos2d::CCTexture2D* asTexture();
+	cocos2d::CCRenderTexture* m_renderTexture = nullptr;
 public:
-	RenderTexture(unsigned int width, unsigned int height, GLint texInternalFormat = 0x1907, GLenum texFormat = 0x1907);
-	RenderTexture(RenderTexture&&);
+	RenderTexture(unsigned int width, unsigned int height);
 	~RenderTexture();
-
-	enum class PixelFormat {
-		RGB,
-		BGR,
-		RGBA,
-		BGRA
-	};
 
 	// begin, visit, end a node
 	void capture(cocos2d::CCNode* node);
-	std::unique_ptr<uint8_t[]> captureData(cocos2d::CCNode* node, PixelFormat format = PixelFormat::RGBA);
 
 	void begin();
 	void end();
 
-	std::unique_ptr<uint8_t[]> readDataFromTexture(PixelFormat format = PixelFormat::RGBA);
-
-	GLuint getTexture() const { return m_texture; }
-	
-	// creates a CCTexture2D from the internal texture. this class should not be used after this
-	// as cocos now owns the texture, and a new one isnt created
-	cocos2d::CCTexture2D* intoTexture();
+	cocos2d::CCSprite* getSprite();
+	cocos2d::CCTexture2D* getTexture();
 
 	class Sprite;
 
@@ -75,12 +50,12 @@ class RenderTexture::Sprite {
 	Sprite(const Sprite&) = delete;
 	Sprite& operator=(const Sprite&) = delete;
 public:
-	Sprite(RenderTexture texture);
+	Sprite(cocos2d::CCRenderTexture* rt);
 	~Sprite();
 
 	// these two must live together since they both share an opengl texture
 	// and thus both will try to delete it
 
 	geode::Ref<cocos2d::CCSprite> sprite;
-	RenderTexture render;
+	cocos2d::CCRenderTexture* renderTexture;
 };

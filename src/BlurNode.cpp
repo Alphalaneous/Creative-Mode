@@ -42,23 +42,14 @@ bool BlurNode::init(CCNode* target, float radius) {
 
     m_crop = {0, 0, size.width, size.height};
 
-    m_blurredVertSprite = std::make_shared<RenderTexture::Sprite>(RenderTexture((unsigned int)sizePixels.width, (unsigned int)sizePixels.height));
-    m_blurredVertSprite->sprite->setFlipY(true);
-    m_blurredVertSprite->sprite->ignoreAnchorPointForPosition(true);
-    m_blurredVertSprite->sprite->setAnchorPoint({0, 0});
-    m_blurredVertSprite->sprite->setZOrder(-100);
+    auto renderVert = RenderTexture((unsigned int)sizePixels.width, (unsigned int)sizePixels.height);
+    m_blurredVertSprite = renderVert.intoManagedSprite();
 
-    m_blurredHorizSprite = std::make_shared<RenderTexture::Sprite>(RenderTexture((unsigned int)sizePixels.width, (unsigned int)sizePixels.height));
-    m_blurredHorizSprite->sprite->setFlipY(true);
-    m_blurredHorizSprite->sprite->ignoreAnchorPointForPosition(true);
-    m_blurredHorizSprite->sprite->setAnchorPoint({0, 0});
-    m_blurredHorizSprite->sprite->setZOrder(-100);
+    auto renderHorz = RenderTexture((unsigned int)sizePixels.width, (unsigned int)sizePixels.height);
+    m_blurredHorizSprite = renderHorz.intoManagedSprite();
 
-    m_blurredFinalSprite = std::make_shared<RenderTexture::Sprite>(RenderTexture((unsigned int)sizePixels.width, (unsigned int)sizePixels.height));
-    m_blurredFinalSprite->sprite->setFlipY(true);
-    m_blurredFinalSprite->sprite->ignoreAnchorPointForPosition(true);
-    m_blurredFinalSprite->sprite->setAnchorPoint({0, 0});
-    m_blurredFinalSprite->sprite->setZOrder(-100);
+    auto renderFinal = RenderTexture((unsigned int)sizePixels.width, (unsigned int)sizePixels.height);
+    m_blurredFinalSprite = renderFinal.intoManagedSprite();
 
     initShader();
     CCDirector::get()->getScheduler()->scheduleSelector(schedule_selector(BlurNode::update), this, 0, false);
@@ -105,27 +96,31 @@ void BlurNode::update(float dt) {
     for (CCNode* node : m_nodesToIgnore) {
         node->setVisible(false);
     }
-    m_blurredHorizSprite->render.begin();
+    m_blurredHorizSprite->renderTexture->begin();
     for (CCNode* node : m_nodesToVisit) {
         node->visit();
     }
     if (!m_target) return;
     m_target->visit();
-    m_blurredHorizSprite->render.end();
+    m_blurredHorizSprite->renderTexture->end();
     
-    CCSprite* horizSpr = CCSprite::createWithTexture(m_blurredHorizSprite->sprite->getTexture());
+    CCSprite* horizSpr = CCSprite::createWithTexture(m_blurredHorizSprite->renderTexture->getSprite()->getTexture());
     horizSpr->setAnchorPoint({0, 0});
     horizSpr->setFlipY(true);
     applyShader(horizSpr, 0);
-    m_blurredVertSprite->render.capture(horizSpr);
+    m_blurredVertSprite->renderTexture->begin();
+    horizSpr->visit();
+    m_blurredVertSprite->renderTexture->end();
 
-    CCSprite* vertSpr = CCSprite::createWithTexture(m_blurredVertSprite->sprite->getTexture());
+    CCSprite* vertSpr = CCSprite::createWithTexture(m_blurredVertSprite->renderTexture->getSprite()->getTexture());
     vertSpr->setAnchorPoint({0, 0});
     vertSpr->setFlipY(true);
     applyShader(vertSpr, 1);
-    m_blurredFinalSprite->render.capture(vertSpr);
+    m_blurredFinalSprite->renderTexture->begin();
+    vertSpr->visit();
+    m_blurredFinalSprite->renderTexture->end();
 
-    CCSprite* finalSpr = m_blurredFinalSprite->sprite;
+    CCSprite* finalSpr = m_blurredFinalSprite->renderTexture->getSprite();
     finalSpr->setTextureRect(m_crop);
     finalSpr->setAnchorPoint({0, 0});
     finalSpr->setFlipY(true);
